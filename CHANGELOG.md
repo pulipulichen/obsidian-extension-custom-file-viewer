@@ -5,7 +5,7 @@
 - #2: Change **Block opening non-ignored files** to enabled by default.
 - Upgrade settings schema to version 2. Existing version 1 installations are migrated to enabled once; after migration, explicitly disabling the toggle remains preserved.
 - Expand regression coverage to verify the new-install default and one-time migration behavior.
-- Versioned release build and publication are pending GitHub Actions verification.
+- Build and publication verified in [Actions run 51229950365](https://github.com/pulipulichen/obsidian-extension-custom-file-viewer/actions/runs/51229950365) from commit `0ea05305abc65bb6c6d52cb4e620e2d9bc236700`: TypeScript/esbuild build succeeded, all 5 regression tests passed, and release publication succeeded. Verified uploaded assets: `main.js` (4780 bytes), `manifest.json` (287 bytes), and `styles.css` (321 bytes). Live Obsidian UI and BRAT installation testing are not yet performed.
 
 Release: https://github.com/pulipulichen/obsidian-extension-custom-file-viewer/releases/tag/1.0.2
 
