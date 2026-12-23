@@ -13,8 +13,8 @@ interface CustomFileViewerSettings {
 const DEFAULT_SETTINGS: CustomFileViewerSettings = {
   appMap: {},
   defaultApp: "",
-  blockNonIgnoredFiles: false,
-  settingsVersion: 1,
+  blockNonIgnoredFiles: true,
+  settingsVersion: 2,
   ignoredExtensions: [
     "md", "canvas", "pdf", "base",
     "png", "jpg", "jpeg", "gif", "bmp", "svg", "webp",
@@ -79,12 +79,20 @@ export default class CustomFileViewerPlugin extends Plugin {
       ignoredExtensions: [...(saved?.ignoredExtensions ?? DEFAULT_SETTINGS.ignoredExtensions)]
     };
 
-    // Add Bases support once to older installations without discarding their custom list.
-    // After migration, users may remove "base" intentionally without it being re-added.
-    if (saved && (saved.settingsVersion ?? 0) < DEFAULT_SETTINGS.settingsVersion) {
-      if (!this.settings.ignoredExtensions.some(ext => ext.toLowerCase() === "base")) {
+    const savedVersion = saved?.settingsVersion ?? 0;
+    if (saved && savedVersion < DEFAULT_SETTINGS.settingsVersion) {
+      // Version 1 added Bases support without discarding custom ignored extensions.
+      if (savedVersion < 1 && !this.settings.ignoredExtensions.some(ext => ext.toLowerCase() === "base")) {
         this.settings.ignoredExtensions.push("base");
       }
+
+      // Version 2 changes the requested default to enabled. Existing version 1
+      // installations are migrated to the new default once; users may then
+      // disable it explicitly and the choice will be preserved.
+      if (savedVersion < 2) {
+        this.settings.blockNonIgnoredFiles = true;
+      }
+
       this.settings.settingsVersion = DEFAULT_SETTINGS.settingsVersion;
       await this.saveSettings();
     }

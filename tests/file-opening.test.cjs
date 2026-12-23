@@ -48,9 +48,9 @@ async function setup(saved = null) {
   return { plugin, launches, writes, click };
 }
 
-test("new installs ignore Bases and default the block toggle to off", async () => {
+test("new installs ignore Bases and default the block toggle to on", async () => {
   const { plugin, click, launches } = await setup();
-  assert.equal(plugin.settings.blockNonIgnoredFiles, false);
+  assert.equal(plugin.settings.blockNonIgnoredFiles, true);
   assert.ok(plugin.settings.ignoredExtensions.includes("base"));
   plugin.settings.defaultApp = "viewer";
   assert.deepEqual(await click("folder/test.base"), [false, false]);
@@ -65,16 +65,17 @@ test("one-time migration adds base without losing customized settings", async ()
   assert.deepEqual(Array.from(plugin.settings.ignoredExtensions), ["md", "custom", "base"]);
   assert.equal(plugin.settings.appMap.py, "python");
   assert.equal(plugin.settings.defaultApp, "viewer");
-  assert.equal(plugin.settings.blockNonIgnoredFiles, false);
+  assert.equal(plugin.settings.blockNonIgnoredFiles, true);
   assert.equal(writes.length, 1);
-  const reopened = await setup({ ...writes[0], ignoredExtensions: ["md", "custom"] });
+  const reopened = await setup({ ...writes[0], ignoredExtensions: ["md", "custom"], blockNonIgnoredFiles: false });
   assert.deepEqual(Array.from(reopened.plugin.settings.ignoredExtensions), ["md", "custom"]);
+  assert.equal(reopened.plugin.settings.blockNonIgnoredFiles, false);
   assert.equal(reopened.writes.length, 0);
 });
 
 test("when enabled, blocks mapped, default, unmapped and extensionless files but not ignored files", async () => {
   const { plugin, click, launches, writes } = await setup({
-    settingsVersion: 1, ignoredExtensions: ["md", "base"],
+    settingsVersion: 2, ignoredExtensions: ["md", "base"],
     blockNonIgnoredFiles: true, defaultApp: "viewer", appMap: { py: "python" }
   });
   assert.deepEqual(await click("test.py"), [true, true]);
@@ -92,7 +93,7 @@ test("when enabled, blocks mapped, default, unmapped and extensionless files but
 
 test("when disabled, existing mapped and fallback opening behavior is preserved", async () => {
   const { plugin, click, launches } = await setup({
-    settingsVersion: 1, ignoredExtensions: ["base"], blockNonIgnoredFiles: false,
+    settingsVersion: 2, ignoredExtensions: ["base"], blockNonIgnoredFiles: false,
     defaultApp: "viewer", appMap: { py: "python" }
   });
   assert.deepEqual(await click("test.py"), [true, true]);
@@ -104,4 +105,18 @@ test("when disabled, existing mapped and fallback opening behavior is preserved"
   assert.deepEqual(await click("test.zip"), [false, false]);
   assert.deepEqual(await click("README"), [false, false]);
   assert.equal(launches.length, 2);
+});
+
+test("version 1 installations migrate the block toggle to the enabled default once", async () => {
+  const { plugin, writes } = await setup({
+    settingsVersion: 1, ignoredExtensions: ["md", "base"],
+    blockNonIgnoredFiles: false, defaultApp: "", appMap: {}
+  });
+  assert.equal(plugin.settings.blockNonIgnoredFiles, true);
+  assert.equal(plugin.settings.settingsVersion, 2);
+  assert.equal(writes.length, 1);
+
+  const reopened = await setup({ ...writes[0], blockNonIgnoredFiles: false });
+  assert.equal(reopened.plugin.settings.blockNonIgnoredFiles, false);
+  assert.equal(reopened.writes.length, 0);
 });

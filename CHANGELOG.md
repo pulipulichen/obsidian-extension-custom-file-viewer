@@ -1,5 +1,15 @@
 # Changelog
 
+## 1.0.2 — 2026-12-23
+
+- #2: Change **Block opening non-ignored files** to enabled by default.
+- Upgrade settings schema to version 2. Existing version 1 installations are migrated to enabled once; after migration, explicitly disabling the toggle remains preserved.
+- Expand regression coverage to verify the new-install default and one-time migration behavior.
+- Versioned release build and publication are pending GitHub Actions verification.
+
+Release: https://github.com/pulipulichen/obsidian-extension-custom-file-viewer/releases/tag/1.0.2
+
+
 ## 1.0.1 — 2026-12-23
 
 - #1: Include `base` in the default ignored extensions. Migrate existing settings once by adding `base` if absent, preserving custom entries and application settings.
