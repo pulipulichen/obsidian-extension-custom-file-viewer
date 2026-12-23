@@ -1,0 +1,11 @@
+# Changelog
+
+## 1.0.1 — 2026-12-23
+
+- #1: Include `base` in the default ignored extensions. Migrate existing settings once by adding `base` if absent, preserving custom entries and application settings.
+- #2: Add a persisted **Block opening non-ignored files** toggle below Default application, off by default. When enabled, file-explorer clicks for non-ignored files are stopped before external applications or Obsidian handle them; ignored file types are unaffected.
+- Add automated regression tests for settings migration and file-explorer click behavior.
+- Add a master-branch GitHub Actions build, test and release workflow. It publishes the BRAT assets `main.js`, `manifest.json`, and `styles.css` with matching version tag `1.0.1`. No Actions build artifacts are uploaded.
+- Previous repository state: no workflows or published releases. Build and publication will be verified in GitHub Actions; live Obsidian UI testing is not yet performed.
+
+Release: https://github.com/pulipulichen/obsidian-extension-custom-file-viewer/releases/tag/1.0.1
